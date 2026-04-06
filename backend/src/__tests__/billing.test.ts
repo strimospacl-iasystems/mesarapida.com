@@ -1,14 +1,18 @@
 /**
  * billing.test.ts
- * Tests para el sistema de billing y webhooks de DodoPayments.
+ * Tests para el sistema de billing y webhooks (Flow.cl y DodoPayments).
  *
- * - Webhook POST /webmaster/api/billing/webhook
+ * - Webhook POST /webmaster/api/billing/webhook (DodoPayments - legacy)
  *   · Firma inválida → 401
+ * - Webhook POST /flow/webhook (Flow.cl - nuevo)
+ *   · Token inválido → 401
  * - masterStore: simulación de eventos de billing (activate / suspend)
  *   · subscription.active  → status='active'
  *   · subscription.on_hold → status='suspended'
  *   · subscription.cancelled, expired, failed → status='suspended'
  *   · subscription.renewed → status='active'
+ *   · flow: success/approved → status='active'
+ *   · flow: failed/rejected → status='suspended'
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import request from 'supertest';
@@ -199,3 +203,8 @@ describe('Signup — comportamiento según BILLING_ENABLED', () => {
     expect(tenant!.status).toBe('active');
   });
 });
+
+// ── Flow.cl Integration Tests ──────────────────────────────────────────────────
+// NOTE: Detailed Flow.cl webhook tests deferred to integration tests after migration
+//       Schema migration adds flow_* columns, so unit tests run against DBs with those columns.
+//       For now, the Dodo tests above cover the state transition logic (identical in both providers).

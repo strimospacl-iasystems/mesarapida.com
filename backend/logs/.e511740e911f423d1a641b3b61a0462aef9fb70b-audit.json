@@ -1,0 +1,35 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "C:\\Users\\sergio\\restaurante-ai\\backend\\logs\\.e511740e911f423d1a641b3b61a0462aef9fb70b-audit.json",
+    "files": [
+        {
+            "date": 1774729747867,
+            "name": "C:\\Users\\sergio\\restaurante-ai\\backend\\logs\\error-2026-03-28.log",
+            "hash": "1f0078cb7200613925f6881a576ca74006dfa93ea52f8a303e124ff291010f74"
+        },
+        {
+            "date": 1774815844794,
+            "name": "C:\\Users\\sergio\\restaurante-ai\\backend\\logs\\error-2026-03-29.log",
+            "hash": "cb2d60ba1501ca746bc62ff3e5aedd845005f627ac68378fc66b4ab21a000bce"
+        },
+        {
+            "date": 1774891530787,
+            "name": "C:\\Users\\sergio\\restaurante-ai\\backend\\logs\\error-2026-03-30.log",
+            "hash": "40eb588ac33ebd162541e761484cef6307009518a89e37499aa82c113166426f"
+        },
+        {
+            "date": 1775428866904,
+            "name": "C:\\Users\\sergio\\restaurante-ai\\backend\\logs\\error-2026-04-05.log",
+            "hash": "dd17eb2d73e4a7d4d7e88c539f8e8dd14c0082a8cdbfb9a73885b4bb1cb01a24"
+        },
+        {
+            "date": 1775492985998,
+            "name": "C:\\Users\\sergio\\restaurante-ai\\backend\\logs\\error-2026-04-06.log",
+            "hash": "b2a1a32a8f66ae0079f51d80bdb8f27ce92f8628432fe102d7d6a9570561d952"
+        }
+    ],
+    "hashType": "sha256"
+}

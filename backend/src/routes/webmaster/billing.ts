@@ -1,20 +1,17 @@
 /**
- * Webhook handler para DodoPayments.
- * POST /webmaster/api/billing/webhook
+ * Webhook handlers para Flow.cl y DodoPayments.
  *
- * Usa standardwebhooks para verificar la firma HMAC antes de procesar.
+ * POST /webmaster/api/billing/webhook (DodoPayments - legacy)
+ * POST /flow/webhook (Flow.cl - nuevo)
  *
- * Eventos manejados:
- *  subscription.active    → activar tenant
- *  subscription.on_hold   → suspender tenant (pago fallido)
- *  subscription.cancelled → suspender tenant
- *  subscription.expired   → suspender tenant
- *  subscription.renewed   → activar tenant
- *  subscription.failed    → suspender tenant
+ * Eventos manejados por ambos proveedores:
+ *  - Pago confirmado → activar tenant
+ *  - Pago fallido / cancelado → suspender tenant
  */
 import { Router, Request, Response } from 'express';
 import { Webhook, WebhookVerificationError } from 'standardwebhooks';
 import { masterStore } from '../../db/masterDatabase';
+import { validateFlowToken, getTenantIdFromFlowMetadata } from '../../services/flowPayments';
 
 const router = Router();
 
@@ -98,4 +95,77 @@ router.post('/webhook', (req: Request, res: Response): void => {
   res.json({ received: true });
 });
 
+// ── Flow.cl Webhook Handler ─────────────────────────────────────────────────────
+// POST /flow/webhook
+// Flow.cl envía: POST con parámetro token
+// Validamos el token, extraemos metadata, y procesamos el pago
+
+const flowRouter = Router();
+
+flowRouter.post('/webhook', async (req: Request, res: Response): Promise<void> => {
+  // Flow sends token as form parameter: token=123456789
+  const token = req.body?.token || req.query?.token;
+
+  if (!token) {
+    res.status(400).json({ error: 'Missing token parameter' });
+    return;
+  }
+
+  try {
+    // Validar token con Flow API
+    const { isValid, data } = await validateFlowToken(String(token));
+
+    if (!isValid) {
+      res.status(401).json({ error: 'Invalid Flow token' });
+      return;
+    }
+
+    // Extraer metadata y tenant_id
+    const metadata = data?.metadata || null;
+    const tenantId = getTenantIdFromFlowMetadata(metadata);
+
+    if (!tenantId) {
+      console.warn(`Flow webhook received but no tenant_id found in metadata:`, metadata);
+      res.json({ received: true }); // Responder 200 pero no procesar
+      return;
+    }
+
+    // Determinar acción según status de Flow
+    const flowStatus = data?.status?.toLowerCase() || 'pending';
+
+    if (flowStatus === 'success' || flowStatus === 'approved' || flowStatus === 'paid') {
+      // Pago exitoso → activar tenant
+      masterStore.updateTenant(tenantId, {
+        status: 'active',
+        flow_subscription_status: 'active',
+        ...(data?.subscriptionId && { flow_subscription_id: data.subscriptionId }),
+        ...(data?.customerId && { flow_customer_id: data.customerId }),
+      });
+    } else if (
+      flowStatus === 'failed' ||
+      flowStatus === 'rejected' ||
+      flowStatus === 'cancelled' ||
+      flowStatus === 'pending'
+    ) {
+      // Pago fallido/pendiente → suspender tenant (excepto pending que podría reintentar)
+      if (flowStatus === 'pending') {
+        console.warn(`Flow webhook received with pending status for tenant ${tenantId}`);
+      } else {
+        masterStore.updateTenant(tenantId, {
+          status: 'suspended',
+          flow_subscription_status: flowStatus,
+        });
+      }
+    }
+
+    // IMPORTANTE: Responder con 200 en menos de 15 segundos (requerido por Flow)
+    res.json({ received: true });
+  } catch (err) {
+    console.error('Error processing Flow webhook:', err);
+    // Aún responder 200 para no reintentar infinitamente
+    res.json({ received: true, error: 'Processing error' });
+  }
+});
+
+export { flowRouter };
 export default router;

@@ -9,17 +9,22 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+      - BASE_DOMAIN=${BASE_DOMAIN:-mesarapida.com}
       - JWT_SECRET=${JWT_SECRET}
-      - WEBMASTER_JWT_SECRET=${WEBMASTER_JWT_SECRET}
-      - WEBMASTER_EMAIL=${WEBMASTER_EMAIL:-admin@miapp.com}
+      - WEBMASTER_EMAIL=${WEBMASTER_EMAIL:-admin@mesarapida.com}
       - WEBMASTER_PASSWORD=${WEBMASTER_PASSWORD}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - FRONTEND_URL=${FRONTEND_URL:-https://*.miapp.com}
+      - FRONTEND_URL=${FRONTEND_URL:-https://mesarapida.com,https://webmaster.mesarapida.com}
       # Multi-tenant data directory — each tenant gets /data/tenants/{slug}/restaurante.db
       - DATA_DIR=/data
-      # DodoPayments
+      # Flow.cl (Nuevo)
+      - FLOW_API_KEY=${FLOW_API_KEY}
+      - FLOW_SECRET_KEY=${FLOW_SECRET_KEY}
+      - FLOW_PLAN_ID=${FLOW_PLAN_ID}
+      # DodoPayments (Legacy)
       - DODO_WEBHOOK_SECRET=${DODO_WEBHOOK_SECRET}
       - DODO_API_KEY=${DODO_API_KEY}
+      - DODO_PRODUCT_ID=${DODO_PRODUCT_ID}
     volumes:
       # All tenant DBs + master DB live under /data
       - tenant_data:/data
@@ -38,8 +43,10 @@ services:
       dockerfile: Dockerfile
     container_name: restaurante-frontend
     restart: unless-stopped
+    environment:
+      - VITE_API_BASE_URL=https://mesarapida.com
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       - backend
 

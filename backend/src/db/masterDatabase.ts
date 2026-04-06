@@ -28,6 +28,9 @@ masterDb.exec(`
     dodo_customer_id      TEXT,
     dodo_subscription_id  TEXT,
     dodo_subscription_status TEXT,
+    flow_customer_id      TEXT,
+    flow_subscription_id  TEXT,
+    flow_subscription_status TEXT,
     trial_ends_at         TEXT,
     created_at            TEXT NOT NULL
   );
@@ -39,6 +42,20 @@ masterDb.exec(`
     password TEXT NOT NULL
   );
 `);
+
+// Migration: Agregar columnas flow_* a tenants si no existen (para DBs existentes)
+try {
+  masterDb.exec(`
+    ALTER TABLE tenants ADD COLUMN flow_customer_id TEXT;
+    ALTER TABLE tenants ADD COLUMN flow_subscription_id TEXT;
+    ALTER TABLE tenants ADD COLUMN flow_subscription_status TEXT;
+  `);
+} catch (err: any) {
+  // Las columnas ya existen, ignorar error
+  if (!err.message.includes('duplicate column')) {
+    console.warn('Migration warning:', err.message);
+  }
+}
 
 // Seed: crear webmaster por defecto si no existe
 (function seedMaster() {
@@ -62,17 +79,20 @@ masterDb.exec(`
 // ── TENANT QUERIES ──────────────────────────────────────────
 
 export interface Tenant {
-  id:                    string;
-  slug:                  string;
-  name:                  string;
-  status:                'active' | 'suspended' | 'trial';
-  plan:                  string;
-  admin_email:           string;
-  dodo_customer_id:      string | null;
-  dodo_subscription_id:  string | null;
+  id:                       string;
+  slug:                     string;
+  name:                     string;
+  status:                   'active' | 'suspended' | 'trial';
+  plan:                     string;
+  admin_email:              string;
+  dodo_customer_id:         string | null;
+  dodo_subscription_id:     string | null;
   dodo_subscription_status: string | null;
-  trial_ends_at:         string | null;
-  created_at:            string;
+  flow_customer_id:         string | null;
+  flow_subscription_id:     string | null;
+  flow_subscription_status: string | null;
+  trial_ends_at:            string | null;
+  created_at:               string;
 }
 
 export interface WebmasterUser {
@@ -96,7 +116,7 @@ export const masterStore = {
     return masterDb.prepare('SELECT * FROM tenants WHERE id = ?').get(id) as Tenant | undefined;
   },
 
-  createTenant(data: Omit<Tenant, 'id' | 'created_at' | 'dodo_customer_id' | 'dodo_subscription_id' | 'dodo_subscription_status' | 'trial_ends_at'>): Tenant {
+  createTenant(data: Omit<Tenant, 'id' | 'created_at' | 'dodo_customer_id' | 'dodo_subscription_id' | 'dodo_subscription_status' | 'flow_customer_id' | 'flow_subscription_id' | 'flow_subscription_status' | 'trial_ends_at'>): Tenant {
     const id = `t_${Date.now()}`;
     const created_at = new Date().toISOString();
     masterDb.prepare(

@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { useTheme } from '../store/useTheme';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { UtensilsCrossed, ChefHat, Briefcase, Sun, Moon, Download, Share2 } from 'lucide-react';
+import { UtensilsCrossed, ChefHat, Briefcase, Sun, Moon, Download, Share2, Home } from 'lucide-react';
 
 export default function LoginPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { login, orderLoading: loading } = useAppStore();
@@ -39,6 +41,15 @@ export default function LoginPage() {
            style={{ opacity: 'var(--glow-opacity)', pointerEvents: 'none' }} />
       <div className="absolute w-[300px] h-[300px] rounded-full -top-20 -right-20 bg-cyan-500 blur-[120px]"
            style={{ opacity: 'var(--glow-opacity)', pointerEvents: 'none' }} />
+
+      {/* Home button — top left */}
+      <button
+        onClick={() => navigate('/')}
+        title="Volver a inicio"
+        className="absolute top-5 left-5 z-10 btn-ghost !px-3 !py-2"
+      >
+        <Home size={14} className="t-muted" />
+      </button>
 
       {/* Theme toggle — top right */}
       <button

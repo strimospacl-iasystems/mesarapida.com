@@ -2,14 +2,14 @@
  * Rutas públicas de auto-registro (sin autenticación, sin tenant middleware).
  *
  * GET  /public/api/check-slug/:slug  → verifica disponibilidad del subdominio
- * POST /public/api/signup            → crea cuenta + DB + subscription Dodo
+ * POST /public/api/signup            → crea cuenta + DB + subscription (Flow o Dodo)
  *                                      devuelve paymentLink para redirigir
  */
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { masterStore } from '../../db/masterDatabase';
 import { tenantPool } from '../../db/tenantPool';
-import { createSubscription, BILLING_ENABLED, BASE_DOMAIN } from '../../services/billing';
+import { createSubscription, BILLING_ENABLED, BASE_DOMAIN } from '../../services/paymentService';
 
 const router = Router();
 
@@ -71,7 +71,7 @@ router.post('/signup', async (req: Request, res: Response): Promise<void> => {
   // 4. Provisionar DB con la contraseña elegida por el usuario
   tenantPool.provisionTenant(slug, email, password);
 
-  // 5. Crear subscription en DodoPayments
+  // 5. Crear subscription (Flow.cl o DodoPayments)
   let paymentLink: string | null = null;
   let billingError: string | null = null;
 
@@ -87,15 +87,20 @@ router.post('/signup', async (req: Request, res: Response): Promise<void> => {
     paymentLink = billing.paymentLink;
 
     if (billing.customerId || billing.subscriptionId) {
-      masterStore.updateTenant(tenant.id, {
-        dodo_customer_id:         billing.customerId,
-        dodo_subscription_id:     billing.subscriptionId,
-        dodo_subscription_status: 'pending',
-      });
+      // Guardar en los campos del proveedor correspondiente
+      const updateData: any = {
+        [billing.provider === 'flow' ? 'flow_customer_id' : 'dodo_customer_id']:
+          billing.customerId,
+        [billing.provider === 'flow' ? 'flow_subscription_id' : 'dodo_subscription_id']:
+          billing.subscriptionId,
+        [billing.provider === 'flow' ? 'flow_subscription_status' : 'dodo_subscription_status']:
+          'pending',
+      };
+      masterStore.updateTenant(tenant.id, updateData);
     }
   } catch (err: any) {
     billingError = err?.message ?? 'Error al configurar el pago';
-    console.error('[Signup] Dodo error:', billingError);
+    console.error('[Signup] Billing error:', billingError);
     // Si falla el billing, activar directamente para no bloquear al usuario
     masterStore.updateTenant(tenant.id, { status: 'active' });
   }
