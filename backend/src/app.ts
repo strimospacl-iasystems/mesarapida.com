@@ -9,7 +9,7 @@ import { tenantMiddleware } from './middleware/tenant';
 import publicSignupRoutes     from './routes/public/signup';
 import webmasterAuthRoutes    from './routes/webmaster/auth';
 import webmasterTenantRoutes  from './routes/webmaster/tenants';
-import webmasterBillingRoutes from './routes/webmaster/billing';
+import webmasterBillingRoutes, { flowRouter } from './routes/webmaster/billing';
 import authRoutes      from './routes/auth';
 import tableRoutes     from './routes/tables';
 import orderRoutes     from './routes/orders';
@@ -90,6 +90,9 @@ app.use('/public/api', publicSignupRoutes);
 app.use('/webmaster/api', webmasterAuthRoutes);
 app.use('/webmaster/api/tenants', webmasterTenantRoutes);
 app.use('/webmaster/api/billing', webmasterBillingRoutes);
+
+// Flow.cl webhook — public endpoint (no auth required, no tenant middleware)
+app.use('/flow', flowRouter);
 
 // Tenant middleware — resolves req.store for all /api/* routes
 app.use('/api', tenantMiddleware);

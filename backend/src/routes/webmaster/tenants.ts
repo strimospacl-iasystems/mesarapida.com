@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { masterStore } from '../../db/masterDatabase';
 import { tenantPool } from '../../db/tenantPool';
 import { webmasterAuthMiddleware, WebmasterRequest } from '../../middleware/webmasterAuth';
-import { createSubscription, BILLING_ENABLED, BillingResult } from '../../services/billing';
+import { createSubscription, BILLING_ENABLED } from '../../services/paymentService';
 
 const router = Router();
 router.use(webmasterAuthMiddleware);
@@ -74,27 +74,29 @@ router.post('/', async (req: WebmasterRequest, res: Response): Promise<void> => 
   // 2. Provisionar DB del tenant (directorio + schema + seed + usuario gerente)
   const tempPassword = tenantPool.provisionTenant(slug, admin_email);
 
-  // 3. Crear subscription en DodoPayments
-  let billing: BillingResult = { customerId: null, subscriptionId: null, paymentLink: null };
+  // 3. Crear subscription (Flow.cl o DodoPayments)
+  let billing = await createSubscription({
+    tenantId: tenant.id, tenantName: name,
+    email: admin_email, slug, country,
+  });
   let billingError: string | null = null;
 
-  try {
-    billing = await createSubscription({
-      tenantId: tenant.id, tenantName: name,
-      email: admin_email, slug, country,
-    });
+  if (billing.customerId || billing.subscriptionId) {
+    // Guardar en los campos del proveedor correspondiente
+    const updateData: any = {
+      [billing.provider === 'flow' ? 'flow_customer_id' : 'dodo_customer_id']:
+        billing.customerId,
+      [billing.provider === 'flow' ? 'flow_subscription_id' : 'dodo_subscription_id']:
+        billing.subscriptionId,
+      [billing.provider === 'flow' ? 'flow_subscription_status' : 'dodo_subscription_status']:
+        'pending',
+    };
+    masterStore.updateTenant(tenant.id, updateData);
+  }
 
-    if (billing.customerId || billing.subscriptionId) {
-      masterStore.updateTenant(tenant.id, {
-        dodo_customer_id:         billing.customerId,
-        dodo_subscription_id:     billing.subscriptionId,
-        dodo_subscription_status: 'pending',
-      });
-    }
-  } catch (err: any) {
-    // Billing failed but tenant is already provisioned — log and continue
-    billingError = err?.message ?? 'Error al crear la suscripción en DodoPayments';
-    console.error('[Dodo] createSubscription failed:', billingError);
+  if (!billing.paymentLink && BILLING_ENABLED) {
+    billingError = 'No se pudo generar el link de pago (error en API de pagos)';
+    console.error('[Billing] createSubscription failed:', billingError);
   }
 
   // Reload tenant with updated Dodo fields

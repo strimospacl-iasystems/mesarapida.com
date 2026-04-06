@@ -11,6 +11,7 @@ import PWAInstallBanner from './components/ui/PWAInstallBanner';
 import ToastContainer  from './components/ui/ToastContainer';
 import WebmasterLoginPage from './pages/WebmasterLoginPage';
 import TenantsListPage    from './pages/TenantsListPage';
+import LandingPage        from './pages/LandingPage';
 import SignupPage         from './pages/SignupPage';
 import LoginPage                from './pages/LoginPage';
 import TableMapPage             from './pages/TableMapPage';
@@ -86,6 +87,7 @@ function AppInner() {
         <Route path="/webmaster" element={<Navigate to={wmToken ? '/webmaster/tenants' : '/webmaster/login'} />} />
 
         {/* ── Public routes (no auth) ──────────────────────────────────── */}
+        <Route path="/" element={<LandingPage />} />
         <Route path="/signup" element={<SignupPage />} />
 
         {/* ── Tenant app routes ─────────────────────────────────────────── */}
@@ -113,7 +115,7 @@ function AppInner() {
           <Route path="/gerente/usuarios"           element={<DashboardLayout><UsersManagePage /></DashboardLayout>} />
         </Route>
 
-        <Route path="*" element={<Navigate to={home} />} />
+        <Route path="*" element={<Navigate to={user ? home : '/login'} />} />
       </Routes>
 
       {/* Toasts — top-right, z-[100] */}
