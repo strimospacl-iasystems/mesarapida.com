@@ -28,8 +28,8 @@ FLOW_PLAN_ID="MESAR1"
 DOMINIO="mesarapida.com"
 CLOUDFLARE_EMAIL="strimospacl@gmail.com"
 GITHUB_USER="strimospacl-iasystems"
-GITHUB_TOKEN="${GITHUB_TOKEN:-}"
-GITHUB_REPO="restaurante-ai"
+GITHUB_TOKEN="${GITHUB_TOKEN:-}"   # Pasar como variable de entorno
+GITHUB_REPO="mesarapida.com"
 REPO_DIR="/home/ubuntu/restaurante-ai"
 
 echo ""
