@@ -11,6 +11,7 @@ services:
       - NODE_ENV=production
       - BASE_DOMAIN=${BASE_DOMAIN:-mesarapida.com}
       - JWT_SECRET=${JWT_SECRET}
+      - WEBMASTER_JWT_SECRET=${WEBMASTER_JWT_SECRET}
       - WEBMASTER_EMAIL=${WEBMASTER_EMAIL:-admin@mesarapida.com}
       - WEBMASTER_PASSWORD=${WEBMASTER_PASSWORD}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}

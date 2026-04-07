@@ -18,8 +18,9 @@ const router = Router();
 // DodoPaments sends a Base64-encoded webhook secret.
 // In dev/test we use a valid Base64 placeholder so the Webhook constructor doesn't throw.
 const DODO_WEBHOOK_SECRET =
-  process.env.DODO_WEBHOOK_SECRET ??
-  Buffer.from('dev_webhook_secret_placeholder').toString('base64');
+  (process.env.DODO_WEBHOOK_SECRET && process.env.DODO_WEBHOOK_SECRET.trim())
+    ? process.env.DODO_WEBHOOK_SECRET
+    : Buffer.from('dev_webhook_secret_placeholder').toString('base64');
 
 const wh = new Webhook(DODO_WEBHOOK_SECRET);
 
