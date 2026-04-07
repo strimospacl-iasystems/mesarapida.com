@@ -59,50 +59,21 @@ export default function LandingPage() {
 
   const plans = [
     {
-      name: 'Estándar',
-      price: '$49',
+      name: 'Plan Completo',
+      price: '$9.990',
       period: '/mes',
-      description: 'Perfecto para restaurantes pequeños',
+      description: 'Todo lo que necesitas para tu restaurante',
       features: [
-        'Hasta 5 mesas',
+        'Mesas ilimitadas',
         'Control de pedidos',
-        'Reportes básicos',
-        'App móvil',
-        'Email de soporte',
-      ],
-      cta: 'Comenzar',
-      highlighted: false,
-    },
-    {
-      name: 'Profesional',
-      price: '$99',
-      period: '/mes',
-      description: 'Para restaurantes medianos y en crecimiento',
-      features: [
-        'Hasta 20 mesas',
         'Análisis IA',
         'Caja integrada',
-        'Promociones',
         'Reportes avanzados',
+        'App móvil',
         'Priority support',
       ],
       cta: 'Comenzar',
       highlighted: true,
-    },
-    {
-      name: 'Empresarial',
-      price: 'A medida',
-      period: '',
-      description: 'Para grandes operaciones',
-      features: [
-        'Mesas ilimitadas',
-        'API custom',
-        'Integraciones',
-        'Soporte 24/7',
-        'Consultoría incluida',
-      ],
-      cta: 'Contactar',
-      highlighted: false,
     },
   ];
 
@@ -141,7 +112,7 @@ export default function LandingPage() {
                  style={{ background: 'linear-gradient(135deg, #059669, #10b981, #34d399)', boxShadow: '0 4px 12px rgba(16,185,129,0.2)' }}>
               🍽
             </div>
-            <span className="font-semibold t-primary">Restaurante AI</span>
+            <span className="font-semibold t-primary">MESARAPIDA.COM</span>
           </div>
           <nav className="hidden md:flex items-center gap-6">
             <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="text-sm t-secondary hover:t-primary transition-colors">
@@ -356,7 +327,7 @@ export default function LandingPage() {
                        style={{ background: 'linear-gradient(135deg, #059669, #10b981, #34d399)' }}>
                     🍽
                   </div>
-                  <span className="font-semibold t-primary text-sm">Restaurante AI</span>
+                  <span className="font-semibold t-primary text-sm">MESARAPIDA.COM</span>
                 </div>
                 <p className="text-xs t-muted">Inteligencia para tu negocio gastronómico</p>
               </div>
@@ -389,12 +360,11 @@ export default function LandingPage() {
             <div className="border-t border-[var(--border)] pt-8">
               <div className="flex flex-col md:flex-row items-center justify-between">
                 <p className="text-xs t-muted mb-4 md:mb-0">
-                  © 2024 Restaurante AI. Todos los derechos reservados.
+                  © 2026 MESARAPIDA.COM. Todos los derechos reservados.
                 </p>
                 <div className="flex items-center gap-4">
                   <a href="#" className="t-muted hover:text-accent transition-colors"><Facebook size={16} /></a>
                   <a href="#" className="t-muted hover:text-accent transition-colors"><Instagram size={16} /></a>
-                  <a href="#" className="t-muted hover:text-accent transition-colors"><Twitter size={16} /></a>
                 </div>
               </div>
             </div>

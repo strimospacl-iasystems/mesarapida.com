@@ -66,14 +66,6 @@ try {
   const defaultPass  = process.env.WEBMASTER_PASSWORD || 'webmaster1234';
   masterDb.prepare('INSERT INTO webmaster_users (id, name, email, password) VALUES (?, ?, ?, ?)')
     .run('wm1', 'Webmaster', defaultEmail, bcrypt.hashSync(defaultPass, 10));
-
-  // En desarrollo también crear un tenant demo si no existe
-  if (process.env.NODE_ENV !== 'production') {
-    masterDb.prepare(
-      `INSERT OR IGNORE INTO tenants (id, slug, name, status, plan, admin_email, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    ).run('t_demo', 'demo', 'Restaurante Demo', 'active', 'basic', 'demo@restaurante.com', new Date().toISOString());
-  }
 })();
 
 // ── TENANT QUERIES ──────────────────────────────────────────

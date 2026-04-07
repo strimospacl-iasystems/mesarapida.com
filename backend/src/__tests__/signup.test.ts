@@ -49,10 +49,21 @@ describe('GET /public/api/check-slug/:slug', () => {
   });
 
   it('slug ya ocupado → { available: false }', async () => {
-    // El tenant 'demo' se crea en el seed de dev de masterDatabase
-    const res = await request(app).get('/public/api/check-slug/demo');
+    // Crear un tenant primero
+    const occupiedSlug = 'occupied-test-slug-xyz';
+    masterStore.createTenant({
+      slug:        occupiedSlug,
+      name:        'Test Occupied',
+      admin_email: 'test@occupied.com',
+      plan:        'basic',
+      status:      'active',
+    });
+    // Verificar que está ocupado
+    const res = await request(app).get(`/public/api/check-slug/${occupiedSlug}`);
     expect(res.status).toBe(200);
     expect(res.body.available).toBe(false);
+    // Cleanup
+    masterStore.deleteTenant(masterStore.getTenantBySlug(occupiedSlug)!.id);
   });
 
   it('slug válido recién registrado → available false en segunda consulta', async () => {
