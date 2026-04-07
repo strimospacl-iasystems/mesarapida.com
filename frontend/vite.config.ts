@@ -13,8 +13,8 @@ export default defineConfig({
 
       // ─── Web App Manifest ─────────────────────────────────────────────────
       manifest: {
-        name: 'Restaurante AI',
-        short_name: 'RestIA',
+        name: 'MESARAPIDA.COM',
+        short_name: 'MESARAPIDA',
         description: 'Sistema de gestión de restaurante con inteligencia artificial',
         theme_color: '#E74C3C',
         background_color: '#1a1a2e',

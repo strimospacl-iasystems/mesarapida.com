@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { useTheme } from '../store/useTheme';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { UtensilsCrossed, ChefHat, Briefcase, Sun, Moon, Download, Share2, Home } from 'lucide-react';
+import { Sun, Moon, Download, Share2, Home } from 'lucide-react';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -21,15 +21,6 @@ export default function LoginPage() {
     if (email && password) login(email, password);
   };
 
-  const fillDemo = (role: 'waiter' | 'cook' | 'manager') => {
-    const map = {
-      waiter:  'mesero@restaurante.com',
-      cook:    'cocina@restaurante.com',
-      manager: 'gerente@restaurante.com',
-    };
-    setEmail(map[role]);
-    setPassword('1234');
-  };
 
   return (
     <div
@@ -78,7 +69,7 @@ export default function LoginPage() {
             🍽
             <div className="absolute inset-0" style={{ background: 'linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0) 65%)' }} />
           </div>
-          <h1 className="text-xl font-semibold t-primary tracking-wide">Restaurante AI</h1>
+          <h1 className="text-xl font-semibold t-primary tracking-wide">MESARAPIDA.COM</h1>
           <p className="text-sm mt-2 t-muted font-light">Inicia sesión para gestionar tu restaurante</p>
         </div>
 
@@ -106,20 +97,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-7">
-          <p className="text-center text-[11px] mb-3 t-muted font-light tracking-wide uppercase">Acceso rápido demo</p>
-          <div className="grid grid-cols-3 gap-2">
-            <button onClick={() => fillDemo('waiter')} className="btn-ghost !py-2.5 justify-center text-xs gap-1.5">
-              <UtensilsCrossed size={13} /> Mesero
-            </button>
-            <button onClick={() => fillDemo('cook')} className="btn-ghost !py-2.5 justify-center text-xs gap-1.5">
-              <ChefHat size={13} /> Cocina
-            </button>
-            <button onClick={() => fillDemo('manager')} className="btn-ghost !py-2.5 justify-center text-xs gap-1.5">
-              <Briefcase size={13} /> Gerente
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Aviso de instalación PWA */}
