@@ -3,10 +3,13 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
+import path from 'path';
 
 import { globalErrorHandler } from './middleware/errorHandler';
 import { tenantMiddleware } from './middleware/tenant';
+import { DATA_DIR } from './db/tenantPool';
 import publicSignupRoutes     from './routes/public/signup';
+import qrMenuRoutes           from './routes/public/qr-menu';
 import webmasterAuthRoutes    from './routes/webmaster/auth';
 import webmasterTenantRoutes  from './routes/webmaster/tenants';
 import webmasterBillingRoutes, { flowRouter } from './routes/webmaster/billing';
@@ -20,6 +23,10 @@ import cajaRoutes        from './routes/caja';
 import aiRoutes          from './routes/ai';
 import kitchenRoutes     from './routes/kitchen';
 import usersRoutes       from './routes/users';
+import accountRoutes     from './routes/account';
+import sectorRoutes      from './routes/sectors';
+import shiftRoutes       from './routes/shifts';
+import menuUploadRoutes  from './routes/menuUpload';
 
 dotenv.config();
 
@@ -85,6 +92,7 @@ if (process.env.NODE_ENV === 'production') {
 
 // Public self-service routes — no auth, no tenant middleware
 app.use('/public/api', publicSignupRoutes);
+app.use('/public/api/:slug', qrMenuRoutes);
 
 // Webmaster routes — bypass tenant middleware, use master DB directly
 app.use('/webmaster/api', webmasterAuthRoutes);
@@ -107,6 +115,13 @@ app.use('/api/caja',       cajaRoutes);
 app.use('/api/ai',         aiRoutes);
 app.use('/api/kitchen',    kitchenRoutes);
 app.use('/api/users',      usersRoutes);
+app.use('/api/account',    accountRoutes);
+app.use('/api/sectors',    sectorRoutes);
+app.use('/api/shifts',     shiftRoutes);
+app.use('/api/menu',       menuUploadRoutes);
+
+// Serve uploaded GIFs and images statically
+app.use('/uploads', express.static(path.join(DATA_DIR, 'uploads')));
 
 app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 

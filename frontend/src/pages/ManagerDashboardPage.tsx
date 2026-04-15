@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import api, { aiService, ShiftSummaryResponse, DelayCheckResponse } from '../services/api';
+import { formatCLP } from '../utils/currency';
 import GlassCard from '../components/ui/GlassCard';
 import { AreaChart, Area, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { Download, BookOpen, Tag, Users, Wallet, ClipboardList, Sparkles, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Download, BookOpen, Tag, Users, Wallet, ClipboardList, Sparkles, AlertTriangle, RefreshCw, LayoutGrid, UserCheck } from 'lucide-react';
 
 interface DashboardData {
   sales_today:         number;
@@ -146,7 +147,7 @@ export default function ManagerDashboardPage() {
         <GlassCard className="relative overflow-hidden">
           <p className="text-[11px] mb-2 t-muted font-medium uppercase tracking-[0.1em]">Ventas Hoy</p>
           <p className="text-2xl font-semibold" style={{ background: 'linear-gradient(135deg, #059669, #34d399)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-            S/ {data?.sales_today.toFixed(2) ?? '0.00'}
+            {formatCLP(data?.sales_today ?? 0)}
           </p>
           <p className="text-[11px] text-accent mt-1.5 font-light">
             {data?.orders_today ?? 0} pedido{(data?.orders_today ?? 0) !== 1 ? 's' : ''} cerrado{(data?.orders_today ?? 0) !== 1 ? 's' : ''}
@@ -190,7 +191,7 @@ export default function ManagerDashboardPage() {
                 <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 11 }} />
                 <Tooltip
                   contentStyle={{ background: 'var(--bg-surface-strong)', border: '1px solid var(--border-strong)', borderRadius: 14, color: '#10b981', fontSize: 13 }}
-                  formatter={(v: any) => [`S/ ${Number(v).toFixed(2)}`, 'Ventas']}
+                  formatter={(v: any) => [formatCLP(Number(v)), 'Ventas']}
                 />
                 <Area type="monotone" dataKey="ventas" stroke="#10b981" strokeWidth={2} fill="url(#salesGradient)" />
               </AreaChart>
@@ -215,7 +216,7 @@ export default function ManagerDashboardPage() {
         </GlassCard>
       </div>
 
-      <div data-onboarding-id="quick-nav" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div data-onboarding-id="quick-nav" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         <button onClick={() => navigate('/gerente/menu')} className="btn-ghost justify-center flex-col gap-1.5 !py-5">
           <BookOpen size={19} className="text-accent" /><span className="text-xs font-light">Menú</span>
         </button>
@@ -234,6 +235,12 @@ export default function ManagerDashboardPage() {
         </button>
         <button onClick={() => navigate('/mesas')} className="btn-ghost justify-center flex-col gap-1.5 !py-5">
           <span className="text-xl">🍽</span><span className="text-xs font-light">Ver Mesas</span>
+        </button>
+        <button onClick={() => navigate('/gerente/sectores')} className="btn-ghost justify-center flex-col gap-1.5 !py-5">
+          <LayoutGrid size={19} className="text-violet-400" /><span className="text-xs font-light">Sectores</span>
+        </button>
+        <button onClick={() => navigate('/gerente/turnos')} className="btn-ghost justify-center flex-col gap-1.5 !py-5">
+          <UserCheck size={19} className="text-teal-400" /><span className="text-xs font-light">Turnos</span>
         </button>
       </div>
     </div>

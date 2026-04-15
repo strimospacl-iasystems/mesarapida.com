@@ -6,8 +6,31 @@ import { validate, updateTableStatusSchema, assignWaiterSchema } from '../schema
 const router = Router();
 router.use(authMiddleware);
 
-router.get('/', (_req: AuthRequest, res: Response): void => {
-  res.json(_req.store.getTables());
+router.get('/', (req: AuthRequest, res: Response): void => {
+  const user = req.user!;
+  // Waiters only see their assigned/sector tables; managers and cooks see all
+  if (user.role === 'waiter') {
+    res.json(req.store.getTablesForWaiter(user.id));
+  } else {
+    res.json(req.store.getTables());
+  }
+});
+
+// POST /api/tables/setup — configura N mesas desde cero (solo manager)
+router.post('/setup', requireRole('manager'), (req: AuthRequest, res: Response): void => {
+  const count = parseInt(req.body?.count);
+  if (!count || count < 1 || count > 100) {
+    res.status(400).json({ error: 'El número de mesas debe estar entre 1 y 100.' });
+    return;
+  }
+  const result = req.store.setupTables(count);
+  if (!result.success) {
+    res.status(409).json({ error: result.error });
+    return;
+  }
+  const tables = req.store.getTables();
+  getTenantIO(req.tenantSlug).to('waiters').emit('tables:reset', { tables });
+  res.json({ tables });
 });
 
 // GET /api/tables/waiters

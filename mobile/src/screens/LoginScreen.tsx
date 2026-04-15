@@ -31,7 +31,7 @@ export default function LoginScreen() {
     >
       <View style={styles.card}>
         <Text style={styles.logo}>🍽️</Text>
-        <Text style={styles.title}>Restaurante AI</Text>
+        <Text style={styles.title}>MESARAPIDA</Text>
         <Text style={styles.subtitle}>Sistema de gestión inteligente</Text>
 
         <TextInput

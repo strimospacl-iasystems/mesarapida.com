@@ -1,0 +1,20 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "C:\\Users\\sergio\\restaurante-ai\\.claude\\worktrees\\silly-blackburn\\backend\\logs\\.eab1d99441307175f61157714f9e31e5476f3b4b-audit.json",
+    "files": [
+        {
+            "date": 1775836469164,
+            "name": "C:\\Users\\sergio\\restaurante-ai\\.claude\\worktrees\\silly-blackburn\\backend\\logs\\error-2026-04-10.log",
+            "hash": "72bc96f36249d00c249c69c5c7ea926169adad06285b520ba6ae0a797831ac94"
+        },
+        {
+            "date": 1776205351222,
+            "name": "C:\\Users\\sergio\\restaurante-ai\\.claude\\worktrees\\silly-blackburn\\backend\\logs\\error-2026-04-14.log",
+            "hash": "7a32315ad9da13fbbc0a929db8e7f66ac5782b059f7081ca7a1974a82cf1a813"
+        }
+    ],
+    "hashType": "sha256"
+}

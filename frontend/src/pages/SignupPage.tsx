@@ -54,7 +54,7 @@ function SlugIndicator({ state, slug }: { state: SlugState; slug: string }) {
   const map: Record<SlugState, { icon: string; text: string; color: string }> = {
     idle:      { icon: '',  text: '',                              color: '' },
     checking:  { icon: '⏳', text: 'Verificando...',               color: 'text-gray-400' },
-    available: { icon: '✅', text: `${slug}.miapp.com disponible`, color: 'text-green-400' },
+    available: { icon: '✅', text: `${slug}.mesarapida.com disponible`, color: 'text-green-400' },
     taken:     { icon: '❌', text: 'Subdominio no disponible',      color: 'text-red-400' },
     invalid:   { icon: '⚠️', text: 'Solo letras, números y guiones', color: 'text-yellow-400' },
   };
@@ -183,7 +183,7 @@ export default function SignupPage() {
                 />
                 <span className="px-3 py-3 bg-gray-700 border border-l-0 border-gray-700
                                  rounded-r-xl text-gray-400 text-sm whitespace-nowrap">
-                  .miapp.com
+                  .mesarapida.com
                 </span>
               </div>
               <SlugIndicator state={slugState} slug={form.slug} />

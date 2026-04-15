@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { Promotion, PromotionType, PromotionAppliesTo } from '../types';
+import { formatCLP } from '../utils/currency';
 
 const DAYS = [
   { label: 'Lun', value: 1 },
@@ -118,7 +119,7 @@ export default function PromotionsManagePage() {
   function typeLabel(type: PromotionType): string {
     if (type === '2x1')        return '2×1';
     if (type === 'percentage') return '%';
-    if (type === 'fixed')      return 'S/ fijo';
+    if (type === 'fixed')      return '$ fijo';
     return type;
   }
 
@@ -170,7 +171,7 @@ export default function PromotionsManagePage() {
           {form.type !== '2x1' && (
             <input
               className="input-glass w-full !rounded-lg !py-2"
-              placeholder={form.type === 'percentage' ? 'Porcentaje (ej: 20)' : 'Monto a descontar (S/)'}
+              placeholder={form.type === 'percentage' ? 'Porcentaje (ej: 20)' : 'Monto a descontar ($)'}
               type="number"
               min="0"
               step="0.5"

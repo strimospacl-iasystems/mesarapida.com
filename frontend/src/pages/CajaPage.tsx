@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import api from '../services/api';
+import { formatCLP } from '../utils/currency';
 
 interface Summary {
   session: { id: string; cashier_name: string; opened_at: string; closed_at?: string };
@@ -107,7 +108,7 @@ export default function CajaPage() {
               </div>
               <div className="flex justify-between">
                 <span className="t-muted text-sm">Total recaudado</span>
-                <span className="font-semibold text-green-600 text-xl">S/ {summary.total.toFixed(2)}</span>
+                <span className="font-semibold text-green-600 text-xl">{formatCLP(summary.total)}</span>
               </div>
               <button
                 onClick={handleConfirmClose}

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { MenuItem, Promotion } from '../types';
 import { aiService, PairingSuggestion } from '../services/api';
+import { formatCLP } from '../utils/currency';
 
 const CATEGORY_ICONS: Record<string, string> = {
   'Entradas':    '🥗',
@@ -189,6 +190,12 @@ export default function MenuSelectPage() {
                 const promo     = getPromoForItem(item);
                 return (
                   <div key={item.id} className="px-4 py-3 flex items-center gap-3" style={{ background: 'var(--bg-surface-strong)' }}>
+                    {/* GIF thumbnail — static, no autoplay in list */}
+                    {item.gif_url && (
+                      <div className="flex-shrink-0 rounded-lg overflow-hidden" style={{ width: 28, height: 50 }}>
+                        <img src={item.gif_url} alt="" className="w-full h-full object-cover" loading="lazy" />
+                      </div>
+                    )}
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <p className="font-semibold t-primary text-sm">{item.name}</p>
@@ -204,16 +211,16 @@ export default function MenuSelectPage() {
                       <div className="text-right">
                         {promo && discountedPrice(item, promo) !== null ? (
                           <>
-                            <span className="t-faint text-xs line-through block">S/ {item.price}</span>
-                            <span className="font-semibold text-orange-500 text-sm">S/ {discountedPrice(item, promo)!.toFixed(2)}</span>
+                            <span className="t-faint text-xs line-through block">{formatCLP(item.price)}</span>
+                            <span className="font-semibold text-orange-500 text-sm">{formatCLP(discountedPrice(item, promo)!)}</span>
                           </>
                         ) : promo?.type === '2x1' ? (
                           <>
-                            <span className="font-semibold text-red-500 text-sm">S/ {item.price}</span>
+                            <span className="font-semibold text-red-500 text-sm">{formatCLP(item.price)}</span>
                             <span className="text-orange-500 text-xs block font-light">lleva 2, paga 1</span>
                           </>
                         ) : (
-                          <span className="font-semibold text-red-500 text-sm">S/ {item.price}</span>
+                          <span className="font-semibold text-red-500 text-sm">{formatCLP(item.price)}</span>
                         )}
                       </div>
                       <button
@@ -247,11 +254,11 @@ export default function MenuSelectPage() {
 
       {/* Modal de notas */}
       {noteItem && (
-        <div className="fixed inset-0 bg-black/50 z-20 flex items-end">
-          <div className="w-full rounded-t-2xl p-4 space-y-3" style={{ background: 'var(--bg-surface-strong)' }}>
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] flex items-end" onMouseDown={e => { if (e.target === e.currentTarget) setNoteItem(null); }}>
+          <div className="w-full rounded-t-2xl p-4 space-y-3" style={{ background: 'var(--bg-surface-strong)', border: '1px solid var(--border-strong)', boxShadow: '0 -8px 40px rgba(0,0,0,0.5)' }}>
             <div>
               <p className="font-semibold t-primary">{noteItem.name}</p>
-              <p className="t-faint text-xs">S/ {noteItem.price}</p>
+              <p className="t-faint text-xs">{formatCLP(noteItem.price)}</p>
             </div>
             <p className="t-muted text-sm font-light">¿Alguna indicación para cocina? (opcional)</p>
             <textarea
@@ -283,8 +290,8 @@ export default function MenuSelectPage() {
 
       {/* Modal de sugerencias de maridaje */}
       {pairingItem && (
-        <div className="fixed inset-0 bg-black/50 z-20 flex items-end">
-          <div className="w-full rounded-t-2xl p-4 space-y-3 max-h-[70vh] overflow-y-auto" style={{ background: 'var(--bg-surface-strong)' }}>
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] flex items-end" onMouseDown={e => { if (e.target === e.currentTarget) setPairingItem(null); }}>
+          <div className="w-full rounded-t-2xl p-4 space-y-3 max-h-[70vh] overflow-y-auto" style={{ background: 'var(--bg-surface-strong)', border: '1px solid var(--border-strong)', boxShadow: '0 -8px 40px rgba(0,0,0,0.5)' }}>
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs text-orange-500 font-semibold uppercase tracking-wider">✨ Sugerencias de maridaje</p>
@@ -312,7 +319,7 @@ export default function MenuSelectPage() {
                       <div className="flex-1">
                         <p className="font-semibold t-primary text-sm">{s.name}</p>
                         <p className="t-faint text-xs mt-0.5 italic">"{s.reason}"</p>
-                        {s.price && <p className="text-red-500 font-semibold text-xs mt-1">S/ {s.price}</p>}
+                        {s.price && <p className="text-red-500 font-semibold text-xs mt-1">{formatCLP(s.price)}</p>}
                       </div>
                       {s.id && (
                         <button

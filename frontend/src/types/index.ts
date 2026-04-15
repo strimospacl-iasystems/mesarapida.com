@@ -2,7 +2,7 @@ export type UserRole = 'waiter' | 'cook' | 'manager';
 export type PromotionType = '2x1' | 'percentage' | 'fixed';
 export type PromotionAppliesTo = 'item' | 'category' | 'all';
 export type TableStatus = 'free' | 'occupied' | 'ready' | 'served' | 'billing';
-export type OrderStatus = 'open' | 'kitchen' | 'ready' | 'billing' | 'billed';
+export type OrderStatus = 'open' | 'kitchen' | 'ready' | 'billing' | 'billed' | 'pending_waiter';
 export type OrderItemStatus = 'pending' | 'preparing' | 'done';
 
 export interface User {
@@ -29,6 +29,7 @@ export interface MenuItem {
   category: string;
   available: boolean;
   stock?: number | null;
+  gif_url?: string | null;
 }
 
 export interface OrderItem {

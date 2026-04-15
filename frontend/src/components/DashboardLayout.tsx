@@ -1,6 +1,6 @@
 import { ReactNode, useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, UtensilsCrossed, ChefHat, BookOpen, Wallet, Tag, Users, LogOut, Sun, Moon, Download, Menu, X, HelpCircle } from 'lucide-react';
+import { LayoutDashboard, UtensilsCrossed, ChefHat, BookOpen, Wallet, Tag, Users, LogOut, Sun, Moon, Download, Menu, X, HelpCircle, CreditCard, LayoutGrid, UserCheck } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { useTheme } from '../store/useTheme';
 import { usePWAInstall } from '../hooks/usePWAInstall';
@@ -34,6 +34,8 @@ const navSections: { title: string; items: NavItem[] }[] = [
       { icon: <Wallet size={17} />, label: 'Caja', path: '/gerente/caja', roles: ['manager'] },
       { icon: <Tag size={17} />, label: 'Promociones', path: '/gerente/promociones', roles: ['manager'] },
       { icon: <Users size={17} />, label: 'Usuarios', path: '/gerente/usuarios', roles: ['manager'] },
+      { icon: <LayoutGrid size={17} />, label: 'Sectores', path: '/gerente/sectores', roles: ['manager'] },
+      { icon: <UserCheck size={17} />, label: 'Turnos', path: '/gerente/turnos', roles: ['manager'] },
     ],
   },
 ];
@@ -94,7 +96,7 @@ export default function DashboardLayout({ children }: Props) {
             🍽
             <div className="absolute inset-0" style={{ background: 'linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0) 65%)' }} />
           </div>
-          <span className="font-semibold text-sm t-primary tracking-wide">Restaurante AI</span>
+          <span className="font-semibold text-sm t-primary tracking-wide">MESARAPIDA</span>
         </div>
 
         {/* Nav */}
@@ -150,6 +152,17 @@ export default function DashboardLayout({ children }: Props) {
           </button>
         )}
 
+        {/* Mi Cuenta (solo manager) */}
+        {user?.role === 'manager' && (
+          <button
+            onClick={() => navigate('/cuenta')}
+            className={`flex items-center gap-1.5 w-full rounded-xl px-3 py-2 text-xs font-medium transition-colors mb-2 ${location.pathname === '/cuenta' ? 'btn-accent' : 'btn-ghost'}`}
+          >
+            <CreditCard size={13} className={location.pathname === '/cuenta' ? 'text-white' : 'text-accent opacity-70'} />
+            <span className="font-light">Mi Cuenta</span>
+          </button>
+        )}
+
         {/* Guía */}
         {steps.length > 0 && (
           <button
@@ -200,7 +213,7 @@ export default function DashboardLayout({ children }: Props) {
                style={{ background: 'linear-gradient(135deg, #059669, #10b981, #34d399)' }}>
             🍽
           </div>
-          <span className="font-semibold text-sm t-primary tracking-wide">Restaurante AI</span>
+          <span className="font-semibold text-sm t-primary tracking-wide">MESARAPIDA</span>
         </div>
         <div className="flex items-center gap-2">
           {showInstallBtn && (
@@ -245,7 +258,7 @@ export default function DashboardLayout({ children }: Props) {
                  style={{ background: 'linear-gradient(135deg, #059669, #10b981, #34d399)' }}>
               🍽
             </div>
-            <span className="font-semibold text-sm t-primary">Restaurante AI</span>
+            <span className="font-semibold text-sm t-primary">MESARAPIDA</span>
           </div>
           <button onClick={() => setDrawerOpen(false)} className="t-muted hover:t-primary transition-colors">
             <X size={18} />
@@ -285,6 +298,15 @@ export default function DashboardLayout({ children }: Props) {
 
         {/* User info + theme al fondo */}
         <div className="mt-auto space-y-3">
+          {user?.role === 'manager' && (
+            <button
+              onClick={() => { navigate('/cuenta'); setDrawerOpen(false); }}
+              className="flex items-center gap-2 w-full rounded-xl px-3 py-2.5 text-xs font-medium btn-ghost"
+            >
+              <CreditCard size={14} className="text-accent opacity-70" />
+              <span className="font-light">Mi Cuenta</span>
+            </button>
+          )}
           {steps.length > 0 && (
             <button
               onClick={() => { openGuide(); setDrawerOpen(false); }}
@@ -323,6 +345,7 @@ export default function DashboardLayout({ children }: Props) {
         <OnboardingOverlay
           steps={steps}
           currentStep={step}
+          role={role}
           onNext={() => next(steps.length)}
           onPrev={prev}
           onSkip={skip}
