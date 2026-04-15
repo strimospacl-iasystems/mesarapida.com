@@ -64,7 +64,7 @@ export default function PWAInstallBanner() {
                 🍽️
               </div>
               <div>
-                <p className="font-bold t-primary text-sm">Instala Restaurante AI</p>
+                <p className="font-bold t-primary text-sm">Instala MESARAPIDA</p>
                 <p className="text-xs t-muted">Acceso directo desde tu pantalla de inicio</p>
               </div>
             </div>
@@ -132,7 +132,7 @@ export default function PWAInstallBanner() {
 
         {/* Texto */}
         <div className="flex-1 min-w-0">
-          <p className="font-bold t-primary text-sm">Instalar Restaurante AI</p>
+          <p className="font-bold t-primary text-sm">Instalar MESARAPIDA</p>
           <p className="text-xs t-muted mt-0.5">
             Acceso rápido · Funciona sin internet · Sin tienda de apps
           </p>

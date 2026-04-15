@@ -27,7 +27,7 @@ export const createOrderSchema = z.object({
 
 // Alinear con types/index.ts: OrderStatus = 'open' | 'kitchen' | 'ready' | 'billing' | 'billed'
 export const updateOrderStatusSchema = z.object({
-  status: z.enum(['open', 'kitchen', 'ready', 'billing', 'billed']),
+  status: z.enum(['open', 'kitchen', 'ready', 'billing', 'billed', 'pending_waiter']),
 });
 
 export const addOrderItemSchema = z.object({

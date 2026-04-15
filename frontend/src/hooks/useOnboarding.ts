@@ -31,10 +31,11 @@ export function useOnboarding(role: Role | undefined) {
   }, [ready, role]);
 
   const startTour = useCallback(() => {
+    if (role) localStorage.removeItem(storageKey(role));
     setStep(0);
     setIsActive(true);
     setGuideOpen(false);
-  }, []);
+  }, [role]);
 
   const next = useCallback((total: number) => {
     setStep(prev => {

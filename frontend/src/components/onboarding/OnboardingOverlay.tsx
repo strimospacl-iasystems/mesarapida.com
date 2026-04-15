@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { X, ArrowRight, ArrowLeft } from 'lucide-react';
-import { OnboardingStep } from './onboardingSteps';
+import { OnboardingStep, ROLE_THEME } from './onboardingSteps';
 
 interface Props {
   steps: OnboardingStep[];
   currentStep: number;
+  role?: string;
   onNext: () => void;
   onPrev: () => void;
   onSkip: () => void;
@@ -14,9 +15,10 @@ const TOOLTIP_W = 290;
 const GAP       = 14;
 const PAD       = 10;
 
-export default function OnboardingOverlay({ steps, currentStep, onNext, onPrev, onSkip }: Props) {
+export default function OnboardingOverlay({ steps, currentStep, role, onNext, onPrev, onSkip }: Props) {
   const step = steps[currentStep];
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const theme = ROLE_THEME[role as keyof typeof ROLE_THEME] ?? { accent: '#10b981', icon: '📋', greeting: '' };
 
   useEffect(() => {
     if (!step) return;
@@ -94,7 +96,7 @@ export default function OnboardingOverlay({ steps, currentStep, onNext, onPrev, 
   return (
     <div
       className="fixed inset-0 z-[200]"
-      style={{ pointerEvents: 'all' }}
+      style={{ pointerEvents: 'all', backdropFilter: 'blur(4px)' }}
       onClick={onSkip}
     >
       {/* Spotlight creates the dark backdrop via box-shadow */}
@@ -103,32 +105,38 @@ export default function OnboardingOverlay({ steps, currentStep, onNext, onPrev, 
           className="absolute rounded-xl pointer-events-none"
           style={{
             ...spotlight,
-            boxShadow: '0 0 0 9999px rgba(0,0,0,0.62)',
-            transition: 'all 0.25s ease',
+            boxShadow: '0 0 0 9999px rgba(0,0,0,0.92)',
+            transition: 'all 0.5s ease',
             zIndex: 201,
           }}
         />
       ) : (
-        <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.62)' }} />
+        <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.92)' }} />
       )}
 
       {/* Tooltip bubble */}
       <div
         className="absolute z-[202]"
-        style={{ width: TOOLTIP_W, ...tooltipStyle }}
+        style={{
+          width: TOOLTIP_W,
+          ...tooltipStyle,
+          opacity: rect ? 1 : 0,
+          transition: 'opacity 0.6s ease',
+          pointerEvents: rect ? 'all' : 'none',
+        }}
         onClick={e => e.stopPropagation()}
       >
         <div
           className="rounded-2xl p-4"
           style={{
             background: 'var(--bg-surface-strong, #1e293b)',
-            border: '1px solid rgba(16,185,129,0.25)',
-            boxShadow: '0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px rgba(16,185,129,0.08)',
+            border: `1px solid ${theme.accent}40`,
+            boxShadow: `0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px ${theme.accent}14`,
           }}
         >
           {/* Header row */}
           <div className="flex items-center justify-between mb-2.5">
-            <span className="text-[10px] font-semibold text-accent uppercase tracking-[0.12em]">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.12em]" style={{ color: theme.accent }}>
               Paso {currentStep + 1} / {steps.length}
             </span>
             <button onClick={onSkip} className="t-muted hover:t-primary transition-colors" title="Saltar guía">
@@ -152,9 +160,9 @@ export default function OnboardingOverlay({ steps, currentStep, onNext, onPrev, 
                   width:      i === currentStep ? 18 : 6,
                   height:     6,
                   background: i === currentStep
-                    ? '#10b981'
+                    ? theme.accent
                     : i < currentStep
-                    ? 'rgba(16,185,129,0.35)'
+                    ? `${theme.accent}58`
                     : 'var(--border-strong, #334155)',
                 }}
               />
@@ -174,7 +182,8 @@ export default function OnboardingOverlay({ steps, currentStep, onNext, onPrev, 
             )}
             <button
               onClick={onNext}
-              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl btn-accent flex-1 justify-center"
+              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-xl flex-1 justify-center font-medium text-white transition-all"
+              style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent}bb)` }}
             >
               {currentStep === steps.length - 1 ? 'Finalizar' : 'Siguiente'}
               {currentStep < steps.length - 1 && <ArrowRight size={12} />}

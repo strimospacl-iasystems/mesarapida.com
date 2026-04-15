@@ -87,6 +87,29 @@ export function initTenantSchema(db: Database.Database): void {
   try { db.exec(`ALTER TABLE tables ADD COLUMN assigned_waiter_id TEXT REFERENCES users(id)`); } catch {}
   try { db.exec(`ALTER TABLE orders ADD COLUMN caja_session_id TEXT`); } catch {}
   try { db.exec(`ALTER TABLE orders ADD COLUMN cashier_id TEXT`); } catch {}
+  try { db.exec(`ALTER TABLE orders ADD COLUMN source TEXT DEFAULT 'staff'`); } catch {}
+  try { db.exec(`ALTER TABLE orders ADD COLUMN customer_name TEXT`); } catch {}
+  try { db.exec(`ALTER TABLE tables ADD COLUMN sector_id TEXT REFERENCES sectors(id)`); } catch {}
+  try { db.exec(`ALTER TABLE menu_items ADD COLUMN gif_url TEXT`); } catch {}
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS sectors (
+      id         TEXT PRIMARY KEY,
+      name       TEXT NOT NULL,
+      color      TEXT NOT NULL DEFAULT '#10b981',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS shift_assignments (
+      id         TEXT PRIMARY KEY,
+      waiter_id  TEXT NOT NULL,
+      sector_id  TEXT NOT NULL,
+      started_at TEXT NOT NULL DEFAULT (datetime('now')),
+      ended_at   TEXT,
+      FOREIGN KEY (waiter_id) REFERENCES users(id),
+      FOREIGN KEY (sector_id) REFERENCES sectors(id)
+    );
+  `);
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS caja_sessions (
@@ -114,21 +137,7 @@ export function seedTenantDb(db: Database.Database, managerEmail: string, manage
     db.prepare('INSERT INTO users (id, name, email, password, role) VALUES (?, ?, ?, ?, ?)')
       .run('u1', 'Gerente', managerEmail, hash, 'manager');
 
-    // Mesas por defecto
-    const caps: Record<number, number> = { 1:2, 2:4, 3:4, 4:6, 5:2, 6:4, 7:6, 8:2, 9:4, 10:6 };
-    for (let i = 1; i <= 10; i++) {
-      db.prepare('INSERT INTO tables (id, number, capacity, status) VALUES (?, ?, ?, ?)')
-        .run(`t${i}`, i, caps[i], 'free');
-    }
-
-    // Menú de ejemplo (básico)
-    const insertItem = db.prepare(
-      'INSERT INTO menu_items (id, name, description, price, category, available) VALUES (?, ?, ?, ?, ?, ?)'
-    );
-    insertItem.run('m1', 'Plato del día',   'Consultar con el mesero',   45, 'Principales', 1);
-    insertItem.run('m2', 'Entrada variada', 'Selección del chef',        28, 'Entradas',    1);
-    insertItem.run('m3', 'Refresco',        'Bebida natural de la casa',  12, 'Bebidas',     1);
-    insertItem.run('m4', 'Postre del día',  'Consultar disponibilidad',  18, 'Postres',     1);
+    // Sin mesas por defecto — el manager las configura desde el panel
   })();
 }
 

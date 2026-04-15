@@ -27,6 +27,19 @@ import CajaPage                 from './pages/CajaPage';
 import CajaHistorialPage        from './pages/CajaHistorialPage';
 import TableAssignmentPage      from './pages/TableAssignmentPage';
 import UsersManagePage          from './pages/UsersManagePage';
+import AccountPage              from './pages/AccountPage';
+import PublicMenuPage           from './pages/PublicMenuPage';
+import SectorsManagePage        from './pages/SectorsManagePage';
+import ShiftsPage               from './pages/ShiftsPage';
+import CaracteristicasPage      from './pages/marketing/CaracteristicasPage';
+import PreciosPage              from './pages/marketing/PreciosPage';
+import SeguridadPage            from './pages/marketing/SeguridadPage';
+import BlogPage                 from './pages/marketing/BlogPage';
+import ContactoPage             from './pages/marketing/ContactoPage';
+import SoportePage              from './pages/marketing/SoportePage';
+import TerminosPage             from './pages/marketing/TerminosPage';
+import PrivacidadPage           from './pages/marketing/PrivacidadPage';
+import CookiesPage              from './pages/marketing/CookiesPage';
 
 // Componente interno que ya tiene acceso al ToastContext
 function AppInner() {
@@ -59,6 +72,10 @@ function AppInner() {
     socketService.on('table:updated',     (d: any) => handleTableUpdated(d.table));
     socketService.on('order:ready',       (d: any) => handleOrderReady(d));
     socketService.on('order:item_status', (d: any) => handleItemStatus(d));
+    socketService.on('order:customer_qr', (d: any) => {
+      toast.info(`🛎️ Pedido de cliente en Mesa ${d.table?.number ?? ''}`);
+      handleTableUpdated(d.table);
+    });
     return () => socketService.disconnect();
   }, [user?.id]);
 
@@ -89,6 +106,18 @@ function AppInner() {
         {/* ── Public routes (no auth) ──────────────────────────────────── */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route path="/menu/:slug" element={<PublicMenuPage />} />
+
+        {/* ── Marketing pages ──────────────────────────────────────────── */}
+        <Route path="/caracteristicas" element={<CaracteristicasPage />} />
+        <Route path="/precios"         element={<PreciosPage />} />
+        <Route path="/seguridad"       element={<SeguridadPage />} />
+        <Route path="/blog"            element={<BlogPage />} />
+        <Route path="/contacto"        element={<ContactoPage />} />
+        <Route path="/soporte"         element={<SoportePage />} />
+        <Route path="/terminos"        element={<TerminosPage />} />
+        <Route path="/privacidad"      element={<PrivacidadPage />} />
+        <Route path="/cookies"         element={<CookiesPage />} />
 
         {/* ── Tenant app routes ─────────────────────────────────────────── */}
         <Route path="/login" element={!user ? <LoginPage /> : <Navigate to={home} />} />
@@ -113,6 +142,9 @@ function AppInner() {
           <Route path="/gerente/caja/historial"     element={<DashboardLayout><CajaHistorialPage /></DashboardLayout>} />
           <Route path="/gerente/mesas/asignar"      element={<DashboardLayout><TableAssignmentPage /></DashboardLayout>} />
           <Route path="/gerente/usuarios"           element={<DashboardLayout><UsersManagePage /></DashboardLayout>} />
+          <Route path="/cuenta"                    element={<DashboardLayout><AccountPage /></DashboardLayout>} />
+          <Route path="/gerente/sectores"          element={<DashboardLayout><SectorsManagePage /></DashboardLayout>} />
+          <Route path="/gerente/turnos"            element={<DashboardLayout><ShiftsPage /></DashboardLayout>} />
         </Route>
 
         <Route path="*" element={<Navigate to={user ? home : '/login'} />} />

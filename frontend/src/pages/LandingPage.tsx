@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Users, Zap, BarChart3, Clock, UtensilsCrossed, ChefHat, Smartphone, Mail, Facebook, Instagram, Twitter, ChevronRight } from 'lucide-react';
 import GlassCard from '../components/ui/GlassCard';
 
@@ -81,7 +81,7 @@ export default function LandingPage() {
     {
       name: 'Carlos Mendez',
       role: 'Dueño, La Cocina del Barrio',
-      text: 'Restaurante AI transformó cómo manejamos nuestro servicio. Redujimos tiempos de espera en 40% en el primer mes.',
+      text: 'MESARAPIDA transformó cómo manejamos nuestro servicio. Redujimos tiempos de espera en 40% en el primer mes.',
       initials: 'CM',
     },
     {
@@ -334,25 +334,25 @@ export default function LandingPage() {
               <div>
                 <h4 className="font-semibold t-primary mb-3 text-sm">Producto</h4>
                 <ul className="space-y-2">
-                  <li><a href="#" className="text-xs t-secondary hover:t-primary transition-colors">Características</a></li>
-                  <li><a href="#" className="text-xs t-secondary hover:t-primary transition-colors">Precios</a></li>
-                  <li><a href="#" className="text-xs t-secondary hover:t-primary transition-colors">Seguridad</a></li>
+                  <li><Link to="/caracteristicas" className="text-xs t-secondary hover:t-primary transition-colors">Características</Link></li>
+                  <li><Link to="/precios"          className="text-xs t-secondary hover:t-primary transition-colors">Precios</Link></li>
+                  <li><Link to="/seguridad"         className="text-xs t-secondary hover:t-primary transition-colors">Seguridad</Link></li>
                 </ul>
               </div>
               <div>
                 <h4 className="font-semibold t-primary mb-3 text-sm">Empresa</h4>
                 <ul className="space-y-2">
-                  <li><a href="#" className="text-xs t-secondary hover:t-primary transition-colors">Blog</a></li>
-                  <li><a href="#" className="text-xs t-secondary hover:t-primary transition-colors">Contacto</a></li>
-                  <li><a href="#" className="text-xs t-secondary hover:t-primary transition-colors">Soporte</a></li>
+                  <li><Link to="/blog"      className="text-xs t-secondary hover:t-primary transition-colors">Blog</Link></li>
+                  <li><Link to="/contacto"  className="text-xs t-secondary hover:t-primary transition-colors">Contacto</Link></li>
+                  <li><Link to="/soporte"   className="text-xs t-secondary hover:t-primary transition-colors">Soporte</Link></li>
                 </ul>
               </div>
               <div>
                 <h4 className="font-semibold t-primary mb-3 text-sm">Legal</h4>
                 <ul className="space-y-2">
-                  <li><a href="#" className="text-xs t-secondary hover:t-primary transition-colors">Términos</a></li>
-                  <li><a href="#" className="text-xs t-secondary hover:t-primary transition-colors">Privacidad</a></li>
-                  <li><a href="#" className="text-xs t-secondary hover:t-primary transition-colors">Cookies</a></li>
+                  <li><Link to="/terminos"   className="text-xs t-secondary hover:t-primary transition-colors">Términos</Link></li>
+                  <li><Link to="/privacidad" className="text-xs t-secondary hover:t-primary transition-colors">Privacidad</Link></li>
+                  <li><Link to="/cookies"    className="text-xs t-secondary hover:t-primary transition-colors">Cookies</Link></li>
                 </ul>
               </div>
             </div>

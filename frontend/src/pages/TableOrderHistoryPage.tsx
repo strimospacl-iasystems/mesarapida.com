@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
+import { formatCLP } from '../utils/currency';
 
 const STATUS_LABEL: Record<string, string> = {
   open:    '📝 Abierto',
@@ -61,7 +62,7 @@ export default function TableOrderHistoryPage() {
                     <p className="font-semibold t-primary text-sm">{STATUS_LABEL[order.status] ?? order.status}</p>
                     <p className="t-muted text-xs mt-0.5 font-light">{formatDate(order.created_at)}</p>
                   </div>
-                  <span className="font-semibold text-red-500 text-base">S/ {total.toFixed(2)}</span>
+                  <span className="font-semibold text-red-500 text-base">{formatCLP(total)}</span>
                 </div>
                 {/* Items */}
                 {order.items && order.items.length > 0 && (
@@ -72,7 +73,7 @@ export default function TableOrderHistoryPage() {
                           {item.quantity}× {item.menu_item?.name ?? item.menu_item_id}
                         </span>
                         <span className="t-muted text-xs">
-                          S/ {((item.effective_price ?? item.menu_item?.price ?? 0) * item.quantity).toFixed(2)}
+                          {formatCLP((item.effective_price ?? item.menu_item?.price ?? 0) * item.quantity)}
                         </span>
                       </div>
                     ))}

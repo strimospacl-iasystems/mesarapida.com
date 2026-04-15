@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import api from '../services/api';
+import { formatCLP } from '../utils/currency';
 
 interface OrderSummary {
   id: string;
@@ -86,7 +87,7 @@ export default function CajaHistorialPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     {summary && (
-                      <span className="text-green-600 font-semibold text-sm">S/ {summary.total.toFixed(2)}</span>
+                      <span className="text-green-600 font-semibold text-sm">{formatCLP(summary.total)}</span>
                     )}
                     <span className="t-faint text-xs">{isLoading ? '...' : isOpen ? '▲' : '▼'}</span>
                   </div>
@@ -102,7 +103,7 @@ export default function CajaHistorialPage() {
                         <p className="text-xs t-faint mt-0.5">pedido{summary.orders.length !== 1 ? 's' : ''}</p>
                       </div>
                       <div className="flex-1 bg-green-50 rounded-lg p-3 text-center">
-                        <p className="text-2xl font-semibold tracking-tight text-green-600">S/ {summary.total.toFixed(2)}</p>
+                        <p className="text-2xl font-semibold tracking-tight text-green-600">{formatCLP(summary.total)}</p>
                         <p className="text-xs t-faint mt-0.5">total recaudado</p>
                       </div>
                     </div>
@@ -120,13 +121,13 @@ export default function CajaHistorialPage() {
                                 Mesa {order.table?.number ?? order.table_id}
                               </span>
                               <span className="font-semibold t-primary text-sm">
-                                S/ {orderTotal(order).toFixed(2)}
+                                {formatCLP(orderTotal(order))}
                               </span>
                             </div>
                             {order.items.map((item, idx) => (
                               <div key={idx} className="flex justify-between text-xs t-muted py-0.5">
                                 <span>{item.menu_item?.name ?? '—'} ×{item.quantity}</span>
-                                <span>S/ {((item.effective_price ?? item.menu_item?.price ?? 0) * item.quantity).toFixed(2)}</span>
+                                <span>{formatCLP((item.effective_price ?? item.menu_item?.price ?? 0) * item.quantity)}</span>
                               </div>
                             ))}
                           </div>

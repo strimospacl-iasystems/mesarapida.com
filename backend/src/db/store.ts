@@ -102,6 +102,27 @@ export function createStore(db: Database.Database) {
     db.prepare(`UPDATE tables SET ${sets.join(', ')} WHERE id = ?`).run(...values);
   }
 
+  /**
+   * Elimina todas las mesas libres y crea N nuevas mesas numeradas del 1 al N.
+   * Solo permite configurar si no hay mesas ocupadas con pedidos activos.
+   */
+  function setupTables(count: number): { success: boolean; error?: string } {
+    const occupied = db.prepare(
+      "SELECT COUNT(*) as c FROM tables WHERE status != 'free'"
+    ).get() as { c: number };
+    if (occupied.c > 0) {
+      return { success: false, error: 'Hay mesas ocupadas actualmente. Cierra todos los pedidos antes de reconfigurar.' };
+    }
+    db.transaction(() => {
+      db.prepare('DELETE FROM tables').run();
+      for (let i = 1; i <= count; i++) {
+        db.prepare('INSERT INTO tables (id, number, capacity, status) VALUES (?, ?, ?, ?)')
+          .run(`t${Date.now()}${i}`, i, 4, 'free');
+      }
+    })();
+    return { success: true };
+  }
+
   // ── MENU ITEMS ────────────────────────────────────────────
   function getMenuItems(): MenuItem[] {
     return (db.prepare('SELECT * FROM menu_items').all() as any[]).map(mapMenuItem);
@@ -150,7 +171,7 @@ export function createStore(db: Database.Database) {
 
   function getActiveOrderByTable(tableId: string): Order | undefined {
     return db.prepare(
-      `SELECT * FROM orders WHERE table_id = ? AND status IN ('open','kitchen','ready','billing') LIMIT 1`
+      `SELECT * FROM orders WHERE table_id = ? AND status IN ('pending_waiter','open','kitchen','ready','billing') LIMIT 1`
     ).get(tableId) as Order | undefined;
   }
 
@@ -300,6 +321,106 @@ export function createStore(db: Database.Database) {
     return `oi${row ? parseInt(row.id.slice(2)) + 1 : 1}`;
   }
 
+  // ── SECTORS ──────────────────────────────────────────────
+  function getSectors(): import('../types').Sector[] {
+    return db.prepare('SELECT * FROM sectors ORDER BY name').all() as import('../types').Sector[];
+  }
+
+  function getSectorById(id: string): import('../types').Sector | undefined {
+    return db.prepare('SELECT * FROM sectors WHERE id = ?').get(id) as import('../types').Sector | undefined;
+  }
+
+  function createSector(data: { name: string; color: string }): import('../types').Sector {
+    const id = `sec${Date.now()}`;
+    db.prepare('INSERT INTO sectors (id, name, color) VALUES (?, ?, ?)').run(id, data.name, data.color);
+    return getSectorById(id)!;
+  }
+
+  function updateSector(id: string, fields: Partial<{ name: string; color: string }>): import('../types').Sector | undefined {
+    const sets: string[] = [];
+    const vals: any[] = [];
+    if (fields.name  !== undefined) { sets.push('name = ?');  vals.push(fields.name); }
+    if (fields.color !== undefined) { sets.push('color = ?'); vals.push(fields.color); }
+    if (sets.length === 0) return getSectorById(id);
+    vals.push(id);
+    db.prepare(`UPDATE sectors SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    return getSectorById(id);
+  }
+
+  function deleteSector(id: string): void {
+    db.transaction(() => {
+      db.prepare('UPDATE tables SET sector_id = NULL WHERE sector_id = ?').run(id);
+      db.prepare('DELETE FROM shift_assignments WHERE sector_id = ?').run(id);
+      db.prepare('DELETE FROM sectors WHERE id = ?').run(id);
+    })();
+  }
+
+  function assignTablesToSector(sectorId: string, tableIds: string[]): void {
+    db.transaction(() => {
+      for (const tid of tableIds) {
+        db.prepare('UPDATE tables SET sector_id = ? WHERE id = ?').run(sectorId, tid);
+      }
+    })();
+  }
+
+  function unassignTablesFromSector(tableIds: string[]): void {
+    db.transaction(() => {
+      for (const tid of tableIds) {
+        db.prepare('UPDATE tables SET sector_id = NULL WHERE id = ?').run(tid);
+      }
+    })();
+  }
+
+  // ── SHIFTS ───────────────────────────────────────────────
+  function getActiveShifts(): import('../types').ShiftAssignment[] {
+    return db.prepare(`
+      SELECT sa.*, u.name as waiter_name, s.name as sector_name, s.color as sector_color
+      FROM shift_assignments sa
+      JOIN users u ON u.id = sa.waiter_id
+      JOIN sectors s ON s.id = sa.sector_id
+      WHERE sa.ended_at IS NULL
+      ORDER BY sa.started_at DESC
+    `).all() as import('../types').ShiftAssignment[];
+  }
+
+  function getActiveShiftsForWaiter(waiterId: string): import('../types').ShiftAssignment[] {
+    return db.prepare(`
+      SELECT sa.*, s.name as sector_name, s.color as sector_color
+      FROM shift_assignments sa
+      JOIN sectors s ON s.id = sa.sector_id
+      WHERE sa.waiter_id = ? AND sa.ended_at IS NULL
+    `).all(waiterId) as import('../types').ShiftAssignment[];
+  }
+
+  function startShift(data: { waiterId: string; sectorId: string }): import('../types').ShiftAssignment {
+    const id = `sh${Date.now()}`;
+    db.prepare('INSERT INTO shift_assignments (id, waiter_id, sector_id) VALUES (?, ?, ?)')
+      .run(id, data.waiterId, data.sectorId);
+    return db.prepare(`
+      SELECT sa.*, u.name as waiter_name, s.name as sector_name, s.color as sector_color
+      FROM shift_assignments sa
+      JOIN users u ON u.id = sa.waiter_id
+      JOIN sectors s ON s.id = sa.sector_id
+      WHERE sa.id = ?
+    `).get(id) as import('../types').ShiftAssignment;
+  }
+
+  function endShift(id: string): void {
+    db.prepare("UPDATE shift_assignments SET ended_at = datetime('now') WHERE id = ?").run(id);
+  }
+
+  function getTablesForWaiter(waiterId: string): Table[] {
+    const activeSectorIds = db.prepare(
+      'SELECT sector_id FROM shift_assignments WHERE waiter_id = ? AND ended_at IS NULL'
+    ).all(waiterId).map((r: any) => r.sector_id) as string[];
+
+    const all = getTables();
+    return all.filter(t =>
+      t.assigned_waiter_id === waiterId ||
+      (t.sector_id != null && activeSectorIds.includes(t.sector_id))
+    );
+  }
+
   // ── DB ACCESS (for raw queries in routes) ─────────────────
   function getRawDb(): Database.Database {
     return db;
@@ -309,7 +430,7 @@ export function createStore(db: Database.Database) {
     // Users
     getUserByEmail, getUserById, getAllUsers, createUser, updateUser, deleteUser, countManagers, getWaiters,
     // Tables
-    getTables, getTableById, updateTable,
+    getTables, getTableById, updateTable, setupTables, getTablesForWaiter,
     // Menu
     getMenuItems, getMenuItemById, createMenuItem, updateMenuItem,
     // Orders
@@ -321,6 +442,11 @@ export function createStore(db: Database.Database) {
     getPromotions, getActivePromotions, insertPromotion, updatePromotion,
     // Stock
     adjustStock,
+    // Sectors
+    getSectors, getSectorById, createSector, updateSector, deleteSector,
+    assignTablesToSector, unassignTablesFromSector,
+    // Shifts
+    getActiveShifts, getActiveShiftsForWaiter, startShift, endShift,
     // Caja
     getActiveCajaSession, getCajaSessions, getCajaSessionById, insertCajaSession, closeCajaSession,
     // IDs

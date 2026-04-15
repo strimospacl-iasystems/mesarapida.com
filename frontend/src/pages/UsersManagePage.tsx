@@ -206,8 +206,8 @@ export default function UsersManagePage() {
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
              style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
-             onClick={e => { if (e.target === e.currentTarget) closeForm(); }}>
-          <div className="glass-card w-full max-w-md p-6 space-y-5" onClick={e => e.stopPropagation()}>
+             onMouseDown={e => { if (e.target === e.currentTarget) closeForm(); }}>
+          <div className="glass-card w-full max-w-md p-6 space-y-5" onMouseDown={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold t-primary">
                 {editing ? 'Editar usuario' : 'Nuevo usuario'}
@@ -315,8 +315,8 @@ export default function UsersManagePage() {
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
              style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
-             onClick={() => setConfirmDelete(null)}>
-          <div className="glass-card w-full max-w-sm p-6 space-y-4" onClick={e => e.stopPropagation()}>
+             onMouseDown={e => { if (e.target === e.currentTarget) setConfirmDelete(null); }}>
+          <div className="glass-card w-full max-w-sm p-6 space-y-4" onMouseDown={e => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-red-500/10">
                 <Trash2 size={18} className="text-red-400" />

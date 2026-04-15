@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
 import { useToast } from '../hooks/useToast';
 import { OrderItem } from '../types';
+import { formatCLP } from '../utils/currency';
+import api from '../services/api';
 import { ArrowLeft, Clock, Plus, Minus } from 'lucide-react';
 
 const ITEM_STATUS: Record<string, string> = {
@@ -12,11 +14,12 @@ const ITEM_STATUS: Record<string, string> = {
 };
 
 const BANNER: Record<string, { cls: string; label: string }> = {
-  open:    { cls: 'banner-metallic-blue',   label: '📝 Pedido abierto — agrega platos' },
-  kitchen: { cls: 'banner-metallic-orange', label: '👨‍🍳 En cocina...' },
-  ready:   { cls: 'banner-metallic-green',  label: '✅ Listo para servir' },
-  served:  { cls: 'banner-metallic-teal',   label: '🍴 Platos entregados — segunda ronda?' },
-  billing: { cls: 'banner-metallic-yellow', label: '💰 Cuenta solicitada' },
+  pending_waiter: { cls: 'banner-metallic-red',    label: '🛎️ Pedido de cliente QR — revisa y confirma' },
+  open:           { cls: 'banner-metallic-blue',   label: '📝 Pedido abierto — agrega platos' },
+  kitchen:        { cls: 'banner-metallic-orange', label: '👨‍🍳 En cocina...' },
+  ready:          { cls: 'banner-metallic-green',  label: '✅ Listo para servir' },
+  served:         { cls: 'banner-metallic-teal',   label: '🍴 Platos entregados — segunda ronda?' },
+  billing:        { cls: 'banner-metallic-yellow', label: '💰 Cuenta solicitada' },
 };
 
 function elapsed(iso?: string): string | null {
@@ -52,6 +55,7 @@ export default function OrderPage() {
     return sum + (original - paid);
   }, 0) ?? 0;
 
+  const isPendingWaiter = currentOrder?.status === 'pending_waiter';
   const isKitchen = currentOrder?.status === 'kitchen';
   const isReady   = currentOrder?.status === 'ready';
   const isBilling = currentOrder?.status === 'billing';
@@ -74,7 +78,7 @@ export default function OrderPage() {
   };
 
   const handleBilling = () => {
-    if (confirm(`Solicitar cuenta? Total: S/ ${total.toFixed(2)}`)) {
+    if (confirm(`Solicitar cuenta? Total: ${formatCLP(total)}`)) {
       if (currentOrder) {
         requestBilling(currentOrder.id);
         toast.info('Cuenta solicitada — esperando cobro 💰');
@@ -83,7 +87,7 @@ export default function OrderPage() {
   };
 
   const handleCloseTable = () => {
-    if (confirm(`¿Confirmar cobro de S/ ${total.toFixed(2)} y liberar la mesa?`)) {
+    if (confirm(`¿Confirmar cobro de ${formatCLP(total)} y liberar la mesa?`)) {
       closeTable(currentOrder!.id).then(() => {
         toast.success('Mesa liberada ✅');
         navigate('/mesas');
@@ -181,18 +185,18 @@ export default function OrderPage() {
                         {item.effective_price != null && item.effective_price !== item.menu_item?.price ? (
                           <>
                             <span className="text-xs line-through t-muted font-light">
-                              S/ {((item.menu_item?.price ?? 0) * item.quantity).toFixed(2)}
+                              {formatCLP((item.menu_item?.price ?? 0) * item.quantity)}
                             </span>
                             <span className="text-orange-500 text-sm font-semibold">
-                              S/ {(item.effective_price * item.quantity).toFixed(2)}
+                              {formatCLP(item.effective_price * item.quantity)}
                             </span>
                             <span className="text-green-600 dark:text-green-400 text-xs font-medium">
-                              −S/ {(((item.menu_item?.price ?? 0) - item.effective_price) * item.quantity).toFixed(2)}
+                              −{formatCLP(((item.menu_item?.price ?? 0) - item.effective_price) * item.quantity)}
                             </span>
                           </>
                         ) : (
                           <span className="text-xs t-muted font-light">
-                            S/ {((item.menu_item?.price ?? 0) * item.quantity).toFixed(2)}
+                            {formatCLP((item.menu_item?.price ?? 0) * item.quantity)}
                           </span>
                         )}
                       </div>
@@ -232,14 +236,29 @@ export default function OrderPage() {
         {totalSavings > 0 && (
           <div className="flex justify-between items-center rounded-2xl px-4 py-2.5" style={{ background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.12)' }}>
             <span className="text-green-600 dark:text-green-400 text-sm font-medium">🎉 Ahorro total</span>
-            <span className="text-green-600 dark:text-green-400 font-semibold">−S/ {totalSavings.toFixed(2)}</span>
+            <span className="text-green-600 dark:text-green-400 font-semibold">−{formatCLP(totalSavings)}</span>
           </div>
         )}
         <div className="flex justify-between items-center">
           <span className="font-light t-muted text-sm tracking-wide">Total</span>
-          <span className="text-2xl font-semibold" style={{ background: 'linear-gradient(135deg, #b91c1c, #ef4444)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>S/ {total.toFixed(2)}</span>
+          <span className="text-2xl font-semibold" style={{ background: 'linear-gradient(135deg, #b91c1c, #ef4444)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{formatCLP(total)}</span>
         </div>
 
+        {isPendingWaiter && (
+          <div className="space-y-2">
+            <p className="text-xs t-muted text-center font-light">Revisa el pedido del cliente y confirma para abrirlo</p>
+            <button
+              onClick={async () => {
+                await api.patch(`/orders/${currentOrder!.id}/status`, { status: 'open' });
+                toast.success('Pedido confirmado y abierto ✅');
+              }}
+              disabled={loading}
+              className="w-full btn-metallic-red py-3.5 font-medium disabled:opacity-50 text-sm tracking-wide"
+            >
+              ✅ Confirmar pedido del cliente
+            </button>
+          </div>
+        )}
         {isOpen && (
           <>
             <button
